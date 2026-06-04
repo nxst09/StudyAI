@@ -1,0 +1,662 @@
+
+bash
+cat > /mnt/user-data/outputs/lernplattform.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyAI — KI-Lernassistent</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0f11;
+    --bg2: #16181c;
+    --bg3: #1e2026;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #f0ede8;
+    --text2: #9a9690;
+    --text3: #5c5a56;
+    --accent: #d4a96a;
+    --accent2: #b8925a;
+    --green: #5cba8a;
+    --red: #e05c5c;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  html { font-size: 16px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 60px;
+    background: rgba(14,15,17,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--accent); }
+  .nav-badge {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
+    background: rgba(212,169,106,0.12); color: var(--accent);
+    border: 1px solid rgba(212,169,106,0.25);
+    padding: 3px 10px; border-radius: 20px; text-transform: uppercase;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 130px 2rem 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: 60px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(212,169,106,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.15em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 1.2rem;
+    opacity: 0; animation: fadeUp 0.6s 0.1s forwards;
+  }
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 1.2rem;
+    opacity: 0; animation: fadeUp 0.6s 0.2s forwards;
+  }
+  .hero-title em { font-style: italic; color: var(--accent); }
+  .hero-sub {
+    font-size: 1.05rem; color: var(--text2); max-width: 480px;
+    margin: 0 auto 2.5rem;
+    opacity: 0; animation: fadeUp 0.6s 0.3s forwards;
+  }
+
+  /* APP CONTAINER */
+  .app-wrap {
+    max-width: 780px; margin: 0 auto; padding: 0 1.5rem 6rem;
+    opacity: 0; animation: fadeUp 0.7s 0.4s forwards;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 2px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px;
+    margin-bottom: 1.5rem;
+  }
+  .tab {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    gap: 7px; padding: 10px 8px;
+    border: none; border-radius: calc(var(--radius) - 4px);
+    background: transparent; color: var(--text2);
+    font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 400;
+    cursor: pointer; transition: all 0.18s;
+  }
+  .tab svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .tab:hover:not(.active) { color: var(--text); }
+  .tab.active {
+    background: var(--bg3); color: var(--text);
+    font-weight: 500;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+  .tab.active svg { stroke: var(--accent); }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border: 1.5px dashed var(--border2);
+    border-radius: var(--radius);
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--bg2);
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.over {
+    border-color: var(--accent);
+    background: rgba(212,169,106,0.04);
+  }
+  .upload-icon {
+    width: 48px; height: 48px; margin: 0 auto 14px;
+    background: rgba(212,169,106,0.1);
+    border: 1px solid rgba(212,169,106,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+  }
+  .upload-icon svg { width: 22px; height: 22px; }
+  .upload-title { font-size: 15px; font-weight: 500; margin-bottom: 5px; }
+  .upload-sub { font-size: 13px; color: var(--text2); }
+  input[type="file"] { display: none; }
+
+  .divider {
+    display: flex; align-items: center; gap: 14px;
+    color: var(--text3); font-size: 12px; letter-spacing: 0.06em;
+    text-transform: uppercase; margin: 1.2rem 0;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  label.field-label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 8px; }
+  textarea {
+    width: 100%; min-height: 160px; resize: vertical;
+    padding: 14px 16px; font-size: 14px; line-height: 1.65;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg2); color: var(--text);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.15s;
+  }
+  textarea:focus { outline: none; border-color: var(--accent); }
+  textarea::placeholder { color: var(--text3); }
+
+  .file-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(212,169,106,0.08); color: var(--accent);
+    border: 1px solid rgba(212,169,106,0.2);
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 12px; font-weight: 500; margin: 8px 0 0;
+  }
+  .file-chip svg { width: 13px; height: 13px; }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 1rem; flex-wrap: wrap; }
+  button.btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 20px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    background: var(--bg3); color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+  }
+  button.btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+  button.btn:hover { border-color: var(--border2); background: rgba(255,255,255,0.06); }
+  button.btn:active { transform: scale(0.98); }
+  button.btn-primary {
+    background: var(--accent); color: #1a1200;
+    border-color: var(--accent);
+  }
+  button.btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+  button.btn-danger { border-color: rgba(224,92,92,0.3); color: var(--red); }
+  button.btn-danger:hover { background: rgba(224,92,92,0.07); }
+
+  .status-msg { margin-top: 10px; font-size: 13px; color: var(--text2); }
+  .status-ok { color: var(--green); }
+
+  /* RESULT BOX */
+  .result-box {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem;
+    font-size: 14px; line-height: 1.75; color: var(--text);
+    margin-top: 1.25rem;
+  }
+  .result-box h4 { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; }
+  .result-box strong { color: var(--text); font-weight: 600; }
+  .result-box br { display: block; content: ''; margin-top: 4px; }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 3rem 1rem; color: var(--text3); }
+  .empty svg { width: 32px; height: 32px; margin: 0 auto 12px; display: block; opacity: 0.4; }
+  .empty p { font-size: 14px; }
+
+  /* FLASHCARDS */
+  .cards-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 1rem; }
+  .flashcard {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .flashcard:hover { border-color: var(--border2); }
+  .fc-front {
+    padding: 1rem 1.25rem;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    cursor: pointer; gap: 12px;
+  }
+  .fc-num {
+    width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px;
+    background: rgba(212,169,106,0.1); color: var(--accent);
+    border-radius: 50%; font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fc-q { font-size: 14px; font-weight: 500; flex: 1; line-height: 1.5; }
+  .fc-arrow { flex-shrink: 0; color: var(--text3); transition: transform 0.2s; margin-top: 2px; }
+  .fc-arrow svg { width: 16px; height: 16px; }
+  .fc-back {
+    display: none; padding: 0.85rem 1.25rem 1.1rem 3.5rem;
+    font-size: 13.5px; color: var(--text2); line-height: 1.65;
+    border-top: 1px solid var(--border);
+  }
+  .flashcard.open .fc-back { display: block; }
+  .flashcard.open .fc-arrow { transform: rotate(180deg); }
+  .flashcard.open { border-color: rgba(212,169,106,0.25); }
+
+  /* QUIZ */
+  .quiz-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.2rem;
+  }
+  .quiz-progress-wrap { flex: 1; margin-right: 1rem; }
+  .quiz-progress-bar {
+    height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden;
+  }
+  .quiz-progress-fill {
+    height: 100%; background: var(--accent);
+    border-radius: 2px; transition: width 0.3s ease;
+  }
+  .quiz-meta { font-size: 12px; color: var(--text2); margin-top: 5px; }
+  .score-chip {
+    background: rgba(92,186,138,0.1); color: var(--green);
+    border: 1px solid rgba(92,186,138,0.2);
+    border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 500;
+    white-space: nowrap;
+  }
+  .quiz-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem;
+  }
+  .quiz-q { font-size: 15px; font-weight: 500; line-height: 1.55; margin-bottom: 1.25rem; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt {
+    padding: 11px 16px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    background: var(--bg3); color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    text-align: left; cursor: pointer;
+    transition: all 0.15s; display: flex; align-items: center; gap: 10px;
+  }
+  .opt-letter {
+    width: 24px; height: 24px; flex-shrink: 0;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border2);
+    border-radius: 6px; font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text2);
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: rgba(212,169,106,0.05); }
+  .quiz-opt:hover:not(:disabled) .opt-letter { border-color: var(--accent); color: var(--accent); }
+  .quiz-opt.correct { border-color: var(--green); background: rgba(92,186,138,0.08); color: var(--text); }
+  .quiz-opt.correct .opt-letter { background: rgba(92,186,138,0.2); border-color: var(--green); color: var(--green); }
+  .quiz-opt.wrong { border-color: var(--red); background: rgba(224,92,92,0.08); color: var(--text); opacity: 0.7; }
+  .quiz-opt.wrong .opt-letter { background: rgba(224,92,92,0.15); border-color: var(--red); color: var(--red); }
+  .quiz-feedback {
+    margin-top: 1rem; padding: 11px 14px;
+    border-radius: var(--radius-sm); font-size: 13.5px; line-height: 1.55;
+    border-left: 3px solid;
+  }
+  .quiz-feedback.ok { background: rgba(92,186,138,0.07); border-color: var(--green); color: #9ae5c0; }
+  .quiz-feedback.fail { background: rgba(224,92,92,0.07); border-color: var(--red); color: #e89090; }
+
+  /* RESULT SCREEN */
+  .result-screen { text-align: center; padding: 2rem 1rem; }
+  .result-ring {
+    width: 100px; height: 100px; margin: 0 auto 1.2rem;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) calc(var(--pct) * 1%), var(--bg3) 0);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .result-ring::before {
+    content: ''; position: absolute;
+    inset: 8px; background: var(--bg2); border-radius: 50%;
+  }
+  .result-pct {
+    position: relative; z-index: 1;
+    font-family: 'DM Serif Display', serif; font-size: 1.6rem; color: var(--text);
+  }
+  .result-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 6px; }
+  .result-sub { font-size: 14px; color: var(--text2); margin-bottom: 1.5rem; }
+
+  /* SPINNER */
+  .spinner {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 10px; padding: 1.5rem 0; color: var(--text2); font-size: 14px;
+  }
+  .spin {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border2); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.7s linear infinite;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem; text-align: center;
+    font-size: 12px; color: var(--text3);
+  }
+  footer a { color: var(--text2); text-decoration: none; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 600px) {
+    nav { padding: 0 1rem; }
+    .hero { padding: 100px 1rem 40px; }
+    .tabs { flex-wrap: wrap; }
+    .tab { font-size: 12px; padding: 9px 4px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Study<span>AI</span></div>
+  <div class="nav-badge">Beta</div>
+</nav>
+
+<section class="hero">
+  <div class="hero-eyebrow">KI-gestütztes Lernen</div>
+  <h1 class="hero-title">Lerne <em>smarter</em>,<br>nicht länger.</h1>
+  <p class="hero-sub">Lade dein Lernmaterial hoch und lass die KI Zusammenfassungen, Karteikarten und Quiz für dich erstellen.</p>
+</section>
+
+<main class="app-wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('upload')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Material
+    </button>
+    <button class="tab" onclick="switchTab('summary')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Zusammenfassung
+    </button>
+    <button class="tab" onclick="switchTab('cards')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      Karteikarten
+    </button>
+    <button class="tab" onclick="switchTab('quiz')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Quiz
+    </button>
+  </div>
+
+  <!-- UPLOAD -->
+  <div class="panel active" id="panel-upload">
+    <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-inp').click()">
+      <div class="upload-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <div class="upload-title">Datei hier ablegen</div>
+      <div class="upload-sub">TXT, MD oder PDF — oder klicken zum Auswählen</div>
+    </div>
+    <input type="file" id="file-inp" accept=".txt,.md,.pdf" onchange="handleFile(event)">
+    <div id="chip-area"></div>
+
+    <div class="divider">oder Text eingeben</div>
+
+    <label class="field-label" for="paste-inp">Lerntext / Notizen</label>
+    <textarea id="paste-inp" placeholder="Füge hier dein Lernmaterial ein — Mitschriften, Lehrbuchseiten, Notizen..."></textarea>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="loadContent()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><polyline points="20 6 9 17 4 12"/></svg>
+        Inhalt übernehmen
+      </button>
+      <button class="btn btn-danger" onclick="clearAll()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        Zurücksetzen
+      </button>
+    </div>
+    <div id="upload-status" class="status-msg"></div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="panel" id="panel-summary">
+    <div id="sum-content">
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <p>Zuerst Material im Tab «Material» einfügen.</p>
+      </div>
+    </div>
+    <div id="sum-btns" class="btn-row" style="display:none">
+      <button class="btn btn-primary" onclick="genSummary()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M12 3l1.5 4.5h4.5l-3.75 2.75 1.5 4.5L12 12l-3.75 2.75 1.5-4.5L6 7.5h4.5z"/></svg>
+        Zusammenfassung erstellen
+      </button>
+    </div>
+  </div>
+
+  <!-- CARDS -->
+  <div class="panel" id="panel-cards">
+    <div id="cards-content">
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <p>Zuerst Material im Tab «Material» einfügen.</p>
+      </div>
+    </div>
+    <div id="cards-btns" class="btn-row" style="display:none">
+      <button class="btn btn-primary" onclick="genCards()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M12 3l1.5 4.5h4.5l-3.75 2.75 1.5 4.5L12 12l-3.75 2.75 1.5-4.5L6 7.5h4.5z"/></svg>
+        Karteikarten erstellen
+      </button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="panel" id="panel-quiz">
+    <div id="quiz-content">
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <p>Zuerst Material im Tab «Material» einfügen.</p>
+      </div>
+    </div>
+    <div id="quiz-btns" class="btn-row" style="display:none">
+      <button class="btn btn-primary" onclick="genQuiz()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M12 3l1.5 4.5h4.5l-3.75 2.75 1.5 4.5L12 12l-3.75 2.75 1.5-4.5L6 7.5h4.5z"/></svg>
+        Quiz generieren
+      </button>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>StudyAI &mdash; Powered by Claude &middot; <a href="#">Datenschutz</a> &middot; <a href="#">Impressum</a></p>
+</footer>
+
+<script>
+let content = '';
+let quizData = [], qIdx = 0, qScore = 0;
+const letters = ['A','B','C','D'];
+
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${t}')"]`).classList.add('active');
+  document.getElementById('panel-' + t).classList.add('active');
+}
+
+function handleFile(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    document.getElementById('paste-inp').value = ev.target.result;
+    document.getElementById('chip-area').innerHTML = `<div class="file-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>${f.name}</div>`;
+  };
+  r.readAsText(f);
+}
+
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f) { const r = new FileReader(); r.onload = ev => { document.getElementById('paste-inp').value = ev.target.result; document.getElementById('chip-area').innerHTML = `<div class="file-chip">${f.name}</div>`; }; r.readAsText(f); }
+});
+
+function loadContent() {
+  const t = document.getElementById('paste-inp').value.trim();
+  if (!t) { document.getElementById('upload-status').innerHTML = '<span style="color:#e05c5c">Bitte erst Text eingeben oder Datei hochladen.</span>'; return; }
+  content = t;
+  document.getElementById('upload-status').innerHTML = `<span class="status-ok">✓ Inhalt übernommen (${t.length.toLocaleString()} Zeichen)</span>`;
+  ['sum','cards','quiz'].forEach(id => {
+    document.getElementById(id + '-btns').style.display = 'flex';
+    document.getElementById(id === 'sum' ? 'sum-content' : id + '-content').innerHTML = '<p style="font-size:13px;color:var(--text2);padding:0.5rem 0">Inhalt geladen — klicke auf den Button um zu starten.</p>';
+  });
+}
+
+function clearAll() {
+  content = ''; quizData = []; qIdx = 0; qScore = 0;
+  document.getElementById('paste-inp').value = '';
+  document.getElementById('chip-area').innerHTML = '';
+  document.getElementById('upload-status').textContent = '';
+  const empties = [
+    ['sum-content','<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>'],
+    ['cards-content','<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>'],
+    ['quiz-content','<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>']
+  ];
+  empties.forEach(([id, svg]) => {
+    document.getElementById(id).innerHTML = `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${svg}</svg><p>Zuerst Material im Tab «Material» einfügen.</p></div>`;
+  });
+  ['sum','cards','quiz'].forEach(id => document.getElementById(id+'-btns').style.display = 'none');
+}
+
+async function api(prompt) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+  });
+  const d = await r.json();
+  return d.content.map(i => i.text || '').join('');
+}
+
+function loading(text) {
+  return `<div class="spinner"><div class="spin"></div>${text}</div>`;
+}
+
+async function genSummary() {
+  const el = document.getElementById('sum-content');
+  el.innerHTML = loading('KI erstellt Zusammenfassung…');
+  try {
+    const raw = await api(`Erstelle eine strukturierte Lernzusammenfassung auf Deutsch. Nutze **fett** für wichtige Begriffe. Gliedere in klare Abschnitte mit kurzen Überschriften (mit ## markiert). Fasse kompakt zusammen was man wissen muss.\n\nText:\n${content.slice(0,4000)}`);
+    el.innerHTML = `<div class="result-box"><h4>Zusammenfassung</h4>${fmt(raw)}</div>`;
+  } catch(e) { el.innerHTML = `<div class="result-box" style="color:var(--red)">Fehler. Bitte erneut versuchen.</div>`; }
+}
+
+async function genCards() {
+  const el = document.getElementById('cards-content');
+  el.innerHTML = loading('KI erstellt Karteikarten…');
+  try {
+    const raw = await api(`Erstelle 8 Lernkarteikarten aus folgendem Text. Antworte NUR mit JSON-Array, keine Backticks, kein Präambel:\n[{"frage":"...","antwort":"..."}]\n\nText:\n${content.slice(0,4000)}`);
+    const cards = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    el.innerHTML = '<div class="cards-grid">' + cards.map((c,i) => `
+      <div class="flashcard" id="fc${i}">
+        <div class="fc-front" onclick="toggleFC(${i})">
+          <div class="fc-num">${i+1}</div>
+          <div class="fc-q">${c.frage}</div>
+          <div class="fc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+        </div>
+        <div class="fc-back">${c.antwort}</div>
+      </div>`).join('') + '</div>';
+  } catch(e) { el.innerHTML = `<div class="result-box" style="color:var(--red)">Fehler. Bitte erneut versuchen.</div>`; }
+}
+
+async function genQuiz() {
+  const el = document.getElementById('quiz-content');
+  el.innerHTML = loading('KI generiert Quiz-Fragen…');
+  try {
+    const raw = await api(`Erstelle 6 Multiple-Choice-Fragen auf Deutsch. NUR JSON-Array, keine Backticks:\n[{"frage":"...","optionen":["A","B","C","D"],"richtig":0,"erklaerung":"..."}]\n"richtig" = Index 0-3 der richtigen Antwort.\n\nText:\n${content.slice(0,4000)}`);
+    quizData = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    qIdx = 0; qScore = 0;
+    renderQ();
+  } catch(e) { el.innerHTML = `<div class="result-box" style="color:var(--red)">Fehler. Bitte erneut versuchen.</div>`; }
+}
+
+function renderQ() {
+  const el = document.getElementById('quiz-content');
+  if (qIdx >= quizData.length) {
+    const pct = Math.round((qScore / quizData.length) * 100);
+    const msg = pct >= 80 ? 'Ausgezeichnet! 🎉' : pct >= 50 ? 'Gut gemacht! 👍' : 'Weiter üben! 💪';
+    el.innerHTML = `<div class="quiz-card result-screen">
+      <div class="result-ring" style="--pct:${pct}"><div class="result-pct">${pct}%</div></div>
+      <div class="result-title">${qScore} von ${quizData.length} richtig</div>
+      <div class="result-sub">${msg}</div>
+      <button class="btn btn-primary" onclick="restartQ()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        Nochmal versuchen
+      </button>
+    </div>`;
+    return;
+  }
+  const q = quizData[qIdx];
+  const pct = Math.round((qIdx / quizData.length) * 100);
+  el.innerHTML = `
+    <div class="quiz-header">
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${pct}%"></div></div>
+        <div class="quiz-meta">Frage ${qIdx+1} von ${quizData.length}</div>
+      </div>
+      <div class="score-chip">✓ ${qScore} richtig</div>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-q">${q.frage}</div>
+      <div class="quiz-opts">
+        ${q.optionen.map((o,i) => `<button class="quiz-opt" onclick="answerQ(${i})"><span class="opt-letter">${letters[i]}</span>${o}</button>`).join('')}
+      </div>
+      <div id="qfb"></div>
+    </div>`;
+}
+
+function answerQ(chosen) {
+  const q = quizData[qIdx];
+  document.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+  const ok = chosen === q.richtig;
+  document.querySelectorAll('.quiz-opt')[chosen].classList.add(ok ? 'correct' : 'wrong');
+  if (!ok) document.querySelectorAll('.quiz-opt')[q.richtig].classList.add('correct');
+  if (ok) qScore++;
+  document.getElementById('qfb').innerHTML = `<div class="quiz-feedback ${ok ? 'ok' : 'fail'}">${ok ? '✓ Richtig! ' : '✗ Leider falsch. '}${q.erklaerung}</div>`;
+  setTimeout(() => { qIdx++; renderQ(); }, 2400);
+}
+
+function restartQ() { qIdx = 0; qScore = 0; renderQ(); }
+function toggleFC(i) { document.getElementById('fc'+i).classList.toggle('open'); }
+
+function fmt(t) {
+  return t
+    .replace(/## (.*?)(\n|$)/g, '<strong style="display:block;margin:1rem 0 4px;color:var(--accent);font-size:11px;letter-spacing:0.1em;text-transform:uppercase">$1</strong>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+</script>
+</body>
+</html>
+HTMLEOF
+echo "Done"
+
+Ausgabe
+Done
+
